@@ -43,7 +43,7 @@ Analýzou průchodnosti návštěvníků nákupním procesem (472 871 relací) b
 - **Kritický bod 1 (Detail produktu ➔ Košík):** Ze zákazníků, kteří si prohlédnou detail plyšáka (210 214 relací), jich do košíku vloží zboží pouze 45,17 %. Více než **54,83 % zájemců v této fázi web opouští**. Zde vzniká hlavní prostor pro A/B testování sociálních důkazů (recenze) a úpravy CTA tlačítek.
 - **Kritický bod 2 (Platební brána ➔ Dokončení):** Téměř **37,93 % uživatelů**, kteří již vyplnili doručovací adresu a pokračovali k platbě, transakci nedokončí. Tento vysoký propad přímo inicioval vývoj a A/B testování optimalizované pokladny `/billing-2`.
 
-### Výsledná data nákupního trychtýře:
+### Výsledná data konverzního trychtýře:
 
 | Krok trychtýře | Počet relací | Mezikroková průchodnost | Ztráta (Drop-off) |
 | :--- | :--- | :--- | :--- |
