@@ -104,3 +104,15 @@ SELECT
     ROUND(100.0 * step_thank_you / step_billing, 2)            AS billing_to_thank_you_pct,
     ROUND(100.0 * step_thank_you / total_sessions, 2)          AS overall_conversion_pct
 FROM funnel_aggregates;
+
+
+## Akční doporučení pro marketing & UX
+Na základě identifikovaných propadů v trychtýři bych před navyšováním rozpočtu do placených kampaní doporučil následující kroky:
+
+1. **Oprava konverze Detail produktu ➔ Košík (-54,83 %):** 
+   - Otestovat výraznější CTA tlačítko, jasnou komunikaci dopravy a vrácení zboží a sociální důkazy (hodnocení zákazníků) přímo nad ohybem stránky.
+2. **Snížení drop-offu v pokladně / Platební bráně (-37,93 %):**
+   - Spustit A/B test zjednodušené pokladny (`/billing-2`) s důrazem na rychlé platby (Apple Pay / Google Pay) a odstranění zbytečných polí.
+   - Využít data z košíku pro nastavení opuštěného košíku v e-mailingu / remarketingu.
+3. **Alokace rozpočtu podle ziskovosti (`vw_channel_performance` & `vw_product_yearly_performance`):**
+   - Neřídit kampaně jen podle kliků nebo tržeb, ale prioritně tlačit kombinaci kanál/zařízení/produkt s nejvyšší hrubou marží.
