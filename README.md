@@ -15,7 +15,7 @@ End-to-end data analytics projekt zaměřený na profilování, čištění, rel
 - `01_data_cleaning.sql` – profilování dat, ošetření `NULL` a prázdných řetězců, validace finančních rozsahů, deduplikace přes `ROW_NUMBER()` a tvorba cizích klíčů (`FOREIGN KEY`).
 - `02_analytical_views.sql` – sada produkčních analytických SQL pohledů (Views) řešících atribuci kanálů, bounce rate, nákupní trychtýř, produktové marže a cross-sell.
 - `README.md` – technická, metodická a byznysová dokumentace projektu.
-- *(Plánováno)* `reports/` – soubor `.pbix` a interaktivní vizualizace z Power BI.
+
 
 ---
 
