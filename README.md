@@ -107,14 +107,31 @@ FROM funnel_aggregates;
 ```
 
 ## Akční doporučení pro marketing & UX
-Protože z dostupných dat nevidím reálnou vizuální podobu stránek (pouze chování uživatelů a průchodnost), beru následující body jako **datově podložené hypotézy**, které bych před navyšováním rozpočtu do placených kampaní ověřil:
+Protože z dostupných dat nevidím reálnou vizuální podobu stránek (pouze chování uživatelů a průchodnost), beru následující body jako **datově podložené hypotézy**, které bych před navyšováním rozpočtu ověřil:
 
 1. **Oprava konverze Detail produktu ➔ Košík (-54,83 %):**
    - Otestovat výraznější CTA tlačítko, jasnou komunikaci dopravy/vrácení zboží a sociální důkazy (recenze zákazníků) přímo nad ohybem stránky.
 2. **Snížení drop-offu v pokladně / Platební bráně (-37,93 %):**
    - Spustit A/B test zjednodušené pokladny (`/billing-2`) s důrazem na rychlé platby (Apple Pay / Google Pay) a odstranění zbytečných polí.
    - Využít data z košíku pro nastavení automatizovaného opuštěného košíku v e-mailingu a remarketingu.
-3. **Alokace rozpočtu podle ziskovosti (`vw_channel_performance` & `vw_product_yearly_performance`):**
-   - Neřídit kampaně jen podle kliků nebo tržeb, ale prioritně tlačit kombinaci kanál / zařízení / produkt s nejvyšší hrubou marží (zejména desktopové kampaně a top produkty s největším ziskovým polštářem).
-4. **Další krok – rozpad funnelu na Desktop vs. Mobile:**
-   - Z `vw_channel_performance` je vidět výrazný propad konverzí na mobilních zařízeních (např. `gsearch`: 8,43 % desktop vs. 3,17 % mobil; `socialbook`: 4,99 % vs. 0,83 %). Jako logický navazující krok bych proto rozdělil celý konverzní trychtýř podle `device_type`, aby bylo přesně vidět, ve kterém kroku mobilní uživatelé odpadávají.
+3. **Vytěžení odcházejícího návštěvníka (Lead Capture / Exit-Intent):**
+   - Při tak vysokých propadech (více než 93 % návštěv skončí bez nákupu) je cílem získat z odcházející návštěvnosti alespoň **e-mailovou adresu**. Nasadil bych jednoduchý *exit-intent* pop-up (např. *„10 % sleva na první objednávku“* nebo *„Pošleme vám připomínku na vybraného plyšáka“*), čímž se z jednorázově zaplaceného prokliku stane kontakt pro levný e-mailingový remarketing.
+4. **Alokace rozpočtu podle ziskovosti (`vw_channel_performance` & `vw_product_yearly_performance`):**
+   - Neřídit kampaně jen podle kliků nebo tržeb, ale prioritně tlačit kombinaci kanál / zařízení / produkt s nejvyšší hrubou marží.
+5. **Další krok – rozpad funnelu na Desktop vs. Mobile:**
+   - Z `vw_channel_performance` je vidět výrazný propad konverzí na mobilních zařízeních (`gsearch`: 8,43 % desktop vs. 3,17 % mobil; `socialbook`: 4,99 % vs. 0,83 %). Jako logický navazující krok bych rozdělil celý konverzní trychtýř podle `device_type`, aby bylo přesně vidět, ve kterém kroku mobilní uživatelé odpadávají.
+
+---
+
+## Návrh pilotní kampaně na základě dat (Koncept)
+
+Místo plošného navyšování rozpočtu bych spustil úzce zaměřenou, maržově řízenou kampaň:
+
+- **Cíl:** Maximalizovat hrubý zisk při zachování efektivní ceny za konverzi (CPA) a zároveň sbírat e-maily od nenakupujících návštěvníků.
+- **Kanál & Zařízení:** **Google Ads (Search)** s prioritním zacílením na **Desktop** (úprava nabídek *Device bid adjustment*: Desktop `+20 %`, Mobil `-50 %` do doby, než se opraví mobilní konverzní trychtýř).
+- **Produkt:** Hlavní bestseller s nejvyšší hrubou marží z `vw_product_yearly_performance` (*např. The Original Mr. Fuzzy*).
+- **Kreativa / Textace reklamy (řeší identifikovaný propad před košíkem):**
+  - *Nadpis 1:* Originální plyšák Mr. Fuzzy | Skladem
+  - *Nadpis 2:* Rychlé doručení & snadné vrácení
+  - *Popisek:* Darujte radost bez rizika. Tisíce spokojených zákazníků. Objednejte dnes a získejte 10 % slevu na první nákup (nebo dopravu zdarma).
+- **Návaznost po prokliku:** Přistání přímo na detailu produktu (ne na homepage). Při pokusu o odchod bez vložení do košíku se zobrazí *exit-intent* formulář pro sběr e-mailu.
