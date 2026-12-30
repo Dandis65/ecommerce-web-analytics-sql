@@ -56,6 +56,8 @@ Analýzou průchodnosti návštěvníků nákupním procesem (472 871 relací) b
 | **7. Dokončený nákup** (`/thank-you`) | 32 313 | **62,07 %** *(Kritický bod 2)* | **-37,93 %** |
 | **Celková konverze webu (End-to-End)** | **32 313** | **6,83 %** | — |
 
+<img width="1323" height="725" alt="image" src="https://github.com/user-attachments/assets/802327df-dbf7-48aa-a481-b27547a2c19e" />
+
 ### SQL dotaz pro výpočet konverzního trychtýře:
 ```sql
 WITH page_visits_flags AS (
