@@ -104,7 +104,7 @@ SELECT
     ROUND(100.0 * step_thank_you / step_billing, 2)            AS billing_to_thank_you_pct,
     ROUND(100.0 * step_thank_you / total_sessions, 2)          AS overall_conversion_pct
 FROM funnel_aggregates;
-
+```
 
 ## Akční doporučení pro marketing & UX
 Na základě identifikovaných propadů v trychtýři bych před navyšováním rozpočtu do placených kampaní doporučil následující kroky:
