@@ -131,7 +131,21 @@ Místo plošného navyšování rozpočtu bych spustil úzce zaměřenou, maržo
 - **Kanál & Zařízení:** **Google Ads (Search)** s prioritním zacílením na **Desktop** (úprava nabídek *Device bid adjustment*: Desktop `+20 %`, Mobil `-50 %` do doby, než se opraví mobilní konverzní trychtýř).
 - **Produkt:** Hlavní bestseller s nejvyšší hrubou marží z `vw_product_yearly_performance` (*např. The Original Mr. Fuzzy*).
 - **Kreativa / Textace reklamy (řeší identifikovaný propad před košíkem):**
-  - *Nadpis 1:* Originální plyšák Mr. Fuzzy | Skladem
-  - *Nadpis 2:* Rychlé doručení & snadné vrácení
-  - *Popisek:* Darujte radost bez rizika. Tisíce spokojených zákazníků. Objednejte dnes a získejte 10 % slevu na první nákup (nebo dopravu zdarma).
+  -### Ukázka textových reklam (Google Ads)
+
+**1. Obecná varianta (celoroční – jistota a kvalita):**
+> **Originální plyšák Mr. Fuzzy | Skladem - Doručení do 2 dnů & vrácení zdarma**  
+> `www.fuzzyfactory.cz/the-original-mr-fuzzy`  
+> Měkký dárek, který vydrží roky a nezačne po týdnu pouštět chlupy. Objednejte dnes, zítra odesíláme – nesedí? Do 30 dnů vrátíte bez otázek.
+
+**2. Vánoční varianta (řeší stres z dárků a termín doručení):**
+> **Vánoční dárek, který neskončí ve skříni - Mr. Fuzzy skladem | Doručíme pod stromeček**  
+> `www.fuzzyfactory.cz/the-original-mr-fuzzy`  
+> Už žádné shánění dárků na poslední chvíli. Pošleme ho připravený rovnou k zabalení a do 2 dnů ho máte doma. Výměna po Vánocích zdarma až do konce ledna.
+
+**3. Valentýnská varianta (emoce a jednoduché řešení):**
+> **Dárek k Valentýnu, který řekne vše za vás - Plyšák Mr. Fuzzy | Přijde do Valentýna**  
+> `www.fuzzyfactory.cz/the-original-mr-fuzzy`  
+> Chcete potěšit bez klišé a zbytečného obíhání obchodů? Mr. Fuzzy udělá radost hned po rozbalení. Objednejte online za 2 minuty a máte o dárek postaráno.
+
 - **Návaznost po prokliku:** Přistání přímo na detailu produktu (ne na homepage). Při pokusu o odchod bez vložení do košíku se zobrazí *exit-intent* formulář pro sběr e-mailu.
