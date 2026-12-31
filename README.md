@@ -22,7 +22,8 @@ Druhé zásadní zjištění přinesl rozpad podle kampaní a zařízení: **PC 
 ## Přehled výkonu a nová zjištění (Power BI & SQL)
 
 <!-- Přetáhni sem nový screenshot finálního Power BI dashboardu -->
-![Přehled výkonu a konverzí e-commerce s plyšáky](SEM_VLOŽ_ODKAZ_NA_SCREENSHOT_DASHBOARDU)
+<img width="1315" height="727" alt="image" src="https://github.com/user-attachments/assets/52a461af-6d5e-447e-9f0a-74347d24bb5b" />
+
 
 **Základní obchodní čísla z reportu:**
 - **Návštěvy:** 472 871 *(473K)*
@@ -155,7 +156,7 @@ Aby fotky nepůsobily jako náhodní plyšáci ze stocku, spojuje celou sadu **t
 <!-- Přetáhni sem 3 finální obrázky vygenerované pro Meta Ads (formát 4:5) -->
 | 1. Obecná varianta | 2. Vánoční varianta | 3. Valentýnská varianta |
 | :---: | :---: | :---: |
-| ![Obecná Meta Ads – Žádné zklamání po rozbalení](SEM_VLOŽ_OBRÁZEK_OBECNA) | ![Vánoční Meta Ads – Chybí dárek pod stromeček?](SEM_VLOŽ_OBRÁZEK_VANOCNI) | ![Valentýnská Meta Ads – Lepší než vadnoucí růže](SEM_VLOŽ_OBRÁZEK_VALENTYNSKA) |
+| ![Obecná Meta Ads – Žádné zklamání po rozbalení](https://github.com/user-attachments/assets/cd9c4498-4541-4f77-b1e1-b58f71a47237) | ![Vánoční Meta Ads – Chybí dárek pod stromeček?](https://github.com/user-attachments/assets/78f0942c-e088-4a09-98d9-0b761ee8fd44) | ![Valentýnská Meta Ads – Lepší než vadnoucí růže](https://github.com/user-attachments/assets/6cdde966-2df4-47d1-84c3-ce9b1c924878) |
 | *„Žádné zklamání po rozbalení“* – plyšák v rukou ukazuje skutečnou velikost a hustotu materiálu. | *„Chybí dárek pod stromeček?“* – modrá mašle sjednocuje produkt i zabalené dárky. | *„Lepší než vadnoucí růže“* – ostrý Mr. Fuzzy v popředí vs. rozostřená kytice vadnoucích růží v pozadí. |
 
 **Rozlišení produkce (AI prototyp vs. zadání pro grafika):**
