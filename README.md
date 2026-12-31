@@ -1,6 +1,6 @@
 # E-Commerce Performance Case Study: Kde unikají tržby a jak postavit kampaně (Fuzzy Factory)
 
-> **O projektu:** Případová studie na veřejném datasetu e-commerce obchodu *Fuzzy Factory* (472 871 návštěv, 32 313 objednávek). Ukazuje, jak propojuji **data v SQL, Power BI, UX webu, Google Ads, Meta Ads, kreativní koncepty (AI vs. grafik) a obchodní uvažování** – místo izolované správy kliků v jedné platformě.
+> **O projektu:** Případová studie na veřejném datasetu e-commerce obchodu *Fuzzy Factory*. Ukazuje, jak propojuji **data v SQL, Power BI, UX webu, Google Ads, Meta Ads, kreativní koncepty (AI vs. grafik) a obchodní uvažování** – místo izolované správy kliků v jedné platformě.
 
 ---
 
@@ -15,7 +15,7 @@ Druhé zásadní zjištění přinesl rozpad podle kampaní a zařízení: **PC 
 **Doporučené pořadí kroků:**
 1. Prověřit a otestovat detail produktu a zjednodušenou pokladnu (`/billing-2`).
 2. Rozpadnout celý nákupní trychtýř zvlášť pro **PC a mobil**, abychom zjistili přesné místo mobilního propadu dřív, než začneme krátit rozpočty.
-3. Spustit maržově řízený pilot **Google Ads (Search) + Meta Ads (remarketing)** zaměřený na konkrétní úzká hrdla a sběr e-mailů – vyhodnocovaný podle skutečných objednávek a hrubého zisku, ne podle CTR nebo ceny za klik.
+3. Spustit maržově řízený pilot **Google Ads (Search) + Meta Ads (remarketing)** zaměřený na konkrétní úzká hrdla a sběr e-mailů – vyhodnocovaný podle skutečných objednávek a hrubého zisku.
 
 ---
 
