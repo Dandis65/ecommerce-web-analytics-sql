@@ -1,64 +1,206 @@
-# E-Commerce Web Analytics & Conversion Funnel Optimization (SQL)
+# E-Commerce Performance Case Study: Kde unikají tržby a jak postavit kampaně (Fuzzy Factory)
 
-End-to-end data analytics projekt zaměřený na profilování, čištění, relační modelování a pokročilé analytické zpracování databáze e-commerce webového provozu (*Fuzzy Factory*). Projekt demonstruje transformaci surových webových a transakčních logů do produkčního relačního schématu a tvorbu analytických Views připravených pro reportingovou vrstvu v Power BI.
-
----
-
-## Použité technologie & Zdroj dat
-- **Databázový systém:** MySQL (CTEs, okenní funkce `ROW_NUMBER()`, podmíněná agregace `MAX(CASE WHEN...)`, DDL/DML operace, explicitní cizí klíče `FOREIGN KEY`, analytická Views).
-- **Vývojové prostředí:** MySQL / DBeaver / VS Code.
-- **Zdroj dat:** [Toy Store E-Commerce Database](https://mavenanalytics.io/data-playground/toy-store-e-commerce-database) (472 871 návštěv, 32 313 objednávek).
+> **O projektu:** Případová studie na veřejném datasetu e-commerce obchodu *Fuzzy Factory* (472 871 návštěv, 32 313 objednávek). Ukazuje, jak propojuji **data v SQL, Power BI, UX webu, Google Ads, Meta Ads, kreativní koncepty (AI vs. grafik) a obchodní uvažování** – místo izolované správy kliků v jedné platformě.
 
 ---
 
-## Struktura repozitáře
-- `01_data_cleaning.sql` – profilování dat, ošetření `NULL` a prázdných řetězců, validace finančních rozsahů, deduplikace přes `ROW_NUMBER()` a tvorba cizích klíčů (`FOREIGN KEY`).
-- `02_analytical_views.sql` – sada produkčních analytických SQL pohledů (Views) řešících atribuci kanálů, bounce rate, nákupní trychtýř, produktové marže a cross-sell.
-- `README.md` – technická, metodická a byznysová dokumentace projektu.
+## Shrnutí pro klienta (co se děje a co dělat první)
 
+Než nalijeme další peníze do reklam, musíme zastavit únik na webu. Přes **93 % návštěvníků** odejde bez nákupu a dva největší propady leží přímo na **detailu produktu → košík (-54,83 %)** a v **platební bráně → dokončení (-37,93 %)**.
 
----
+Druhé zásadní zjištění přinesl rozpad podle kampaní a zařízení: **PC návštěvnost konvertuje napříč kanály zhruba 2,5× až 4× lépe než mobil** (přičemž právě nebrandová reklama na Googlu přivádí obrovský objem návštěv na obou zařízeních).
 
-## Datová architektura & Model
+**Hlavní závěr:** Samotné přepsání reklam nebo navýšení rozpočtu problém nevyřeší. Reklama dokáže přivést návštěvníky s přesnějším očekáváním a zachytit nerozhodnuté uživatele zpět přes remarketing a e-mailing, ale hlavní rezerva v tržbách leží na detailu produktu, v pokladně a v mobilním zážitku.
 
-Data pokrývají 6 vzájemně provázaných entit:
-- **Zdrojové tabulky:** `website_sessions`, `website_pageviews`, `orders`, `order_items`, `order_item_refunds`, `products`.
-- **Čištění dat & Integrita (`01_data_cleaning.sql`):**
-  - Validace chybějících hodnot a finančních rozsahů (`MIN`/`MAX` check, `refund_amount_usd <= 0`).
-  - Deduplikace transakčních záznamů pomocí okenní funkce `ROW_NUMBER() OVER (PARTITION BY ...)`.
-  - Zajištění referenční integrity pomocí explicitních cizích klíčů (`FOREIGN KEY`).
-  - Správná interpretace `NULL` hodnot v UTM parametrech jako přirozené organické a přímé návštěvnosti (SEO / Direct).
-- **Analytická Views (`02_analytical_views.sql`):**
-  - `vw_channel_performance`: Sledování návštěvnosti, konverzí, tržeb a zisku podle zdroje a zařízení (`desktop` vs. `mobile`).
-  - `vw_landing_page_bounce_rates`: Výpočet míry okamžitého opuštění (Bounce Rate) pro jednotlivé vstupní stránky.
-  - `vw_conversion_funnel`: Kompletní nákupní trychtýř a identifikace propadů (Drop-off) mezi jednotlivými fázemi webu.
-  - `vw_product_yearly_performance`: Vývoj tržeb, COGS, hrubé marže a dynamický meziroční žebříček ziskovosti produktů (`ROW_NUMBER()`).
-  - `vw_cross_sell_performance`: Úspěšnost doporučování doplňkového zboží v košíku a podíl sekundárních položek.
+**Doporučené pořadí kroků:**
+1. Prověřit a otestovat detail produktu a zjednodušenou pokladnu (`/billing-2`).
+2. Rozpadnout celý nákupní trychtýř zvlášť pro **PC a mobil**, abychom zjistili přesné místo mobilního propadu dřív, než začneme krátit rozpočty.
+3. Spustit maržově řízený pilot **Google Ads (Search) + Meta Ads (remarketing)** zaměřený na konkrétní úzká hrdla a sběr e-mailů – vyhodnocovaný podle skutečných objednávek a hrubého zisku, ne podle CTR nebo ceny za klik.
 
 ---
 
-## 🔍 Příklad zjištění: Úzká hrdla konverzního trychtýře (Funnel Bottlenecks)
+## Přehled výkonu a nová zjištění (Power BI & SQL)
 
-Analýzou průchodnosti návštěvníků nákupním procesem (472 871 relací) byly pomocí techniky podmíněné agregace `MAX(CASE WHEN...)` lokalizovány dva zásadní propady:
-- **Kritický bod 1 (Detail produktu ➔ Košík):** Ze zákazníků, kteří si prohlédnou detail plyšáka (210 214 relací), jich do košíku vloží zboží pouze 45,17 %. Více než **54,83 % zájemců v této fázi web opouští**. Zde vzniká hlavní prostor pro A/B testování sociálních důkazů (recenze) a úpravy CTA tlačítek.
-- **Kritický bod 2 (Platební brána ➔ Dokončení):** Téměř **37,93 % uživatelů**, kteří již vyplnili doručovací adresu a pokračovali k platbě, transakci nedokončí. Tento vysoký propad přímo inicioval vývoj a A/B testování optimalizované pokladny `/billing-2`.
+<!-- Přetáhni sem nový screenshot finálního Power BI dashboardu -->
+![Přehled výkonu a konverzí e-commerce s plyšáky](SEM_VLOŽ_ODKAZ_NA_SCREENSHOT_DASHBOARDU)
 
-### Výsledná data konverzního trychtýře:
+**Základní obchodní čísla z reportu:**
+- **Návštěvy:** 472 871 *(473K)*
+- **Objednávky:** 32 313 *(32K)*
+- **Tržby:** $1,94M
+- **Hrubý zisk:** $1,22M
+- **Celková konverze webu:** 6,83 %
+
+### 1. Kde odpadávají návštěvníci (Konverzní trychtýř)
+
+- **Kritický bod 1 (Detail produktu ➔ Košík):** Ze 210 214 relací na detailu produktu přejde do košíku pouze **45,17 %** (**-54,83 %** ztráta).
+- **Kritický bod 2 (Platební brána ➔ Dokončení):** Z 52 058 relací na platební bráně transakci nedokončí **37,93 %** uživatelů. Tento propad přímo motivuje A/B test zjednodušené pokladny (`/billing-2`).
 
 | Krok trychtýře | Počet relací | Mezikroková průchodnost | Ztráta (Drop-off) |
 | :--- | :--- | :--- | :--- |
 | **1. Vstup na web** | 472 871 | — | — |
 | **2. Katalog produktů** (`/products`) | 261 231 | 55,24 % | -44,76 % |
-| **3. Detail plyšáka** (konkrétní produkt) | 210 214 | 80,47 % | -19,53 % |
+| **3. Detail plyšáka** (všechny 4 produkty) | 210 214 | 80,47 % | -19,53 % |
 | **4. Vložení do košíku** (`/cart`) | 94 953 | **45,17 %** *(Kritický bod 1)* | **-54,83 %** |
 | **5. Způsob dopravy** (`/shipping`) | 64 484 | 67,91 % | -32,09 % |
 | **6. Platební brána** (`/billing` & `/billing-2`) | 52 058 | 80,73 % | -19,27 % |
-| **7. Dokončený nákup** (`/thank-you`) | 32 313 | **62,07 %** *(Kritický bod 2)* | **-37,93 %** |
+| **7. Dokončený nákup** (`/thank-you-for-your-order`) | 32 313 | **62,07 %** *(Kritický bod 2)* | **-37,93 %** |
 | **Celková konverze webu (End-to-End)** | **32 313** | **6,83 %** | — |
 
-<img width="1323" height="725" alt="image" src="https://github.com/user-attachments/assets/802327df-dbf7-48aa-a481-b27547a2c19e" />
+### 2. Rozpad výkonu podle zdroje, kampaně a zařízení
 
-### SQL dotaz pro výpočet konverzního trychtýře:
+Rozdělení surových kanálů podle `utm_campaign` (`brand` vs. `nonbrand`, `pilot` vs. `desktop_targeted`) a `device_type` odhalilo, co se v celkových průměrech skrývá:
+
+| Zdroj (`utm_source`) | Kampaň (`utm_campaign`) | Konverze PC | Konverze Mobil | Hlavní poznatek z objemu a výkonu |
+| :--- | :--- | :--- | :--- | :--- |
+| **Google Ads** (`gsearch`) | `brand` (Brandová) | **10,5 %** | **3,1 %** | Nejvyšší konverze na PC, ale menší objem návštěv než nebrand. |
+| **Google Ads** (`gsearch`) | `nonbrand` (Nebrandová) | **8,2 %** | **3,2 %** | Největší tahoun návštěvnosti (cca 195 tis. PC, cca 85–90 tis. mobil) – klíčový prostor pro zlepšení mobilu i detailu produktu. |
+| **Bing Ads** (`bsearch`) | `brand` (Brandová) | **9,9 %** | **2,3 %** | Vysoká konverze na PC, ale malý celkový objem. |
+| **Bing Ads** (`bsearch`) | `nonbrand` (Nebrandová) | **7,6 %** | **3,1 %** | Stabilní sekundární akviziční kanál na PC. |
+| **Organic / Direct** | `none` (Bez kampaně) | **9,9 %** | **3,2 %** | Silná neplacená poptávka na PC; na mobilu padá na úroveň placeného vyhledávání. |
+| **Social** (`socialbook`) | `desktop_targeted` | **5,2 %** | — | Cíleno výhradně na PC – výrazně lepší výkon než úvodní pilot. |
+| **Social** (`socialbook`) | `pilot` (Pilotní) | **3,3 %** | **0,8 %** | Úvodní test kanálu s nízkým objemem; nelze jej průměrovat s optimalizovanou kampaní. |
+
+> **Co z toho plyne pro praxi:**
+> - **Brand vs. nebrand nelze míchat:** Brandová kampaň sklízí lidi, kteří už obchod znají (PC `10,5 %` vs. nebrand `8,2 %`). Bez oddělení nelze vyhodnotit, jestli reklama přivádí nové zákazníky, nebo draze zachytává stávající poptávku.
+> - **Objem rozhoduje víc než samotná procenta:** `Bing Brandová` (PC `9,9 %`) vypadá v procentech lépe než `Google Nebrandová` (PC `8,2 %`), přesto hlavní část tržeb táhne `Google Nebrandová` díky řádově větší návštěvnosti.
+> - **Pilotní kampaň hodnotit zvlášť:** Nízká čísla `socialbook / pilot` (`0,8 %` na mobilu) odráží ranou testovací fázi, ne nutně konečný potenciál kanálu.
+
+> **Metodické limity dat:**
+> - Hodnota `45,17 %` u kroku *Detail produktu ➔ Košík* je **průměr za všechny 4 produkty dohromady**, ne izolovaně za *Mr. Fuzzy*. Před ostrým testem je nutné vytáhnout baseline pro konkrétní SKU z `vw_product_yearly_performance`.
+> - Podmínka `MAX(CASE WHEN ...)` v SQL měří výskyt stránky během návštěvy, nikoli přísné pořadí kroků ani přímé přistání na detail produktu mimo `/products`. Krok `/cart` značí zobrazení košíku, ne čistý event přidání položky.
+> - Sloupec `utm_content` v datasetu rozlišuje konkrétní variantu reklamy (např. `g_ad_1`). V ostrých účtech se vyplatí používat popisné názvy podle úhlu sdělení (např. `kvalita_30dni`), aby šlo kreativy snadno vyhodnocovat i po měsících.
+
+---
+
+## Prioritní doporučení (web, e-mailing a analytika)
+
+Protože z dat nevidím reálnou vizuální podobu webu ani výši dopravy a cenovou hladinu konkurence, beru tyto kroky jako **hypotézy seřazené podle očekávaného obchodního dopadu**:
+
+1. **Oprava konverze Detail produktu ➔ Košík (-54,83 %)**
+   - Nad ohybem stránky (zvlášť na mobilu) jasně zobrazit cenu i cenu dopravy, termín odeslání, podmínky vrácení, reálné recenze a fotky produktu v lidské ruce kvůli měřítku velikosti.
+2. **Snížení drop-offu v pokladně (`/billing-2`, -37,93 %) a opuštěný košík**
+   - A/B test zjednodušené pokladny bez zbytečných polí s rychlými platbami (Apple Pay / Google Pay).
+   - Navázat automatizovaný e-mail a remarketing pro uživatele, kteří nechali zboží v košíku.
+3. **Záchrana odcházejících návštěvníků (Exit-Intent & e-mailing)**
+   - Protože přes 93 % návštěv skončí bez nákupu, nasadil bych při odchodu z webu jednoduchý *exit-intent* pop-up se snahou získat alespoň **e-mailovou adresu** a otestoval bych dvě varianty (A/B test: *připomínka vybraného plyšáka na e-mail* vs. *sleva 10 % na první objednávku*). Cílem je proměnit jednorázový proklik v kontakt pro levný e-mailingový remarketing a vyhodnotit nejen míru přihlášení, ale i navazující objednávky a marži.
+4. **Rozpad trychtýře na PC vs. mobil před zásahem do rozpočtů**
+   - Nejdřív zjistit, *ve kterém konkrétním kroku* mobilní návštěvníci odpadávají (pomalé načítání detailu produktu, nepřehledný formulář, platba) a kolik nákupů mobil pomáhá nastartovat – až pak sahat na rozpočty.
+5. **Řízení rozpočtu podle zisku, ne podle objemu kliků**
+   - Alokovat rozpočet podle kombinace kanál × kampaň × zařízení × produkt s nejvyšší hrubou marží po odečtení vratek (`vw_channel_performance`, `vw_product_yearly_performance`), nikoli podle ceny za proklik nebo surových tržeb.
+
+---
+
+## Návrh pilotní cross-channel kampaně (Google Ads + Meta Ads)
+
+Namísto plošného navýšení rozpočtu bych spustil propojený **30denní pilot** na nejziskovější produkt potvrzený z `vw_product_yearly_performance` (pracovně *The Original Mr. Fuzzy*):
+
+- **Role kanálů:**
+  - **Google Ads (Search):** zachytí aktivní poptávku, nastaví přesné očekávání už před proklikem a přivede návštěvníka přímo na detail produktu (ne na homepage).
+  - **Meta Ads (Remarketing):** zachytí část z těch 54,83 % uživatelů, kteří si detail produktu prohlédli, ale nevložili do košíku – vizuálně rozbije hlavní nákupní námitku (kvalita vs. cena, termín doručení) a sjednotí vnímání značky.
+- **Hlavní metriky úspěchu (kvalita před kvantitou):**
+  - *Primární KPI:* produktově izolované `detail_to_cart_pct` (cíl +4–5 p. b. oproti vlastní baseline daného SKU), **hrubá marže na klik / POAS**, cena za objednávku po odečtení vratek.
+  - *Sekundární KPI:* získané e-maily z exit-intentu (cíl např. 3–5 % odcházejících návštěvníků), CTR a asistované konverze mezi zařízeními.
+
+> **Poznámka k modelovým tvrzením v textech:** Ve veřejném datasetu *Fuzzy Factory* nejsou uvedeny reálné podmínky dopravy ani lhůty vrácení. V ukázkách pracuji s modelovou nabídkou (*doručení do 2 dnů, vrácení zdarma do 30 dnů, vánoční výměna do 31. 1.*). U reálného klienta by všechny sliby musely být před spuštěním ověřené přímo na detailu produktu.
+
+---
+
+### 1. Google Ads (Search) – ukázka textových reklam
+
+Do samotné reklamy v Google Ads patří pouze zobrazovaná cesta (max. 15 znaků na pole), nadpisy (max. 30 znaků každý) a popisy (max. 90 znaků každý). U všech tří variant míříme přímo na `/the-original-mr-fuzzy`. Do rotace se navíc vyplatí doplnit rozšíření o cenu (předfiltr proti nerelevantním klikům) a fotku produktu bez textu (Image Assets).
+
+**1. Obecná varianta (celoroční – jistota kvality a nákup bez rizika):**
+> `Sponzorováno · www.fuzzyfactory.cz/plysak/mr-fuzzy`  
+> **Hledáte plyšáka, co vydrží? | Originální Mr. Fuzzy skladem | Vyzkoušejte ho 30 dní doma**  
+> Kupujete plyšáka naslepo? Mr. Fuzzy drží tvar i hebkost roky, ne jen první týden. Zítra odesíláme, do 2 dnů doma. Nesedne? Vrátíte zdarma do 30 dnů. Vyzkoušejte ho.
+
+*Insight & test: Nahrazuje defenzivní „nepouští chlupy“ pozitivní odolností a snižuje riziko přes 30denní vrácení zdarma. Testujeme proti popisu parametrů přes `detail_to_cart_pct` a hrubou marži na klik.*
+
+**2. Vánoční varianta (stres z dárků a termín doručení):**
+> `Sponzorováno · www.fuzzyfactory.cz/vanocni-darek/mr-fuzzy`  
+> **Chybí vám dárek pod stromeček? | Mr. Fuzzy skladem – do 2 dnů | Vyřešte dárek ještě dnes**  
+> Davy v obchodě nechte ostatním. Hebký Mr. Fuzzy drží tvar roky a přijde vám už do 2 dnů. Netrefíte se? Výměna zdarma až do 31. 1. Skladem: odškrtněte si dárek během chvilky.
+
+*Insight & test: Konkrétní datum výměny (31. 1.) a scénář bez davů řeší vánoční stres i obavu z nevhodného dárku. Držet jen do reálné uzávěrky dopravce a souběžně hlídat lednovou vratkovost.*
+
+**3. Valentýnská varianta (kontrast proti klišé):**
+> `Sponzorováno · www.fuzzyfactory.cz/valentyn/mr-fuzzy`  
+> **Lepší než růže, co zvadne | Valentýnský Mr. Fuzzy skladem | Doma do Valentýna bez stresu**  
+> Kytka za tři dny zvadne a čokoláda zmizí. Mr. Fuzzy zůstane na polštáři i příští rok. Zítra odesíláme, do 14. 2. je doma. Vrácení zdarma 30 dnů – vyřešte Valentýn dnes.
+
+*Insight & test: Kontrast oproti krátkodobým dárkům (kytka, čokoláda) dělá z plyšáka obhajitelný dárek i pro dospělý pár. Slib „do 14. 2.“ vypnout po uzávěrce přepravce.*
+
+---
+
+### 2. Meta Ads (Remarketing) – jednotný vizuální koncept a AI varianty
+
+**Proč právě tato kampaň:** Search neumí uživatele oslovit podruhé, když z detailu produktu odejde bez přidání do košíku. Meta Ads tuto mezeru zaplní vizuálním důkazem kvality, měřítkem velikosti a rozpoznatelnou značkou ve feedu.
+
+- **Cílení:** Návštěvníci detailu produktu (posledních 7–14 dní) bez návštěvy košíku a bez nákupu (vyloučení kupujících).
+- **Zákaznický insight:** *„Líbil se mi, ale nechci riskovat, že přijde řídká napodobenina, nebo že jako dárek vyhořím.“*
+
+**Ukázka textů ke kreativám (AIDA v obecné variantě):**
+> Pořád váháš, jestli Mr. Fuzzy vypadá naživo stejně dobře jako na fotce? *(Attention)*
+>
+> Známe ten pocit – prohlížíš plyšáka, říkáš si „ten by udělal radost“, ale nechce se ti riskovat, že z balíku vytáhneš řídkou hračku, která za měsíc slehne. *(Interest)*
+>
+> Mr. Fuzzy drží tvar i hebkost roky. Skladem ho odešleme hned zítra a do 2 dnů ho máš doma. A když se doma přece jen netrefíš, do 30 dnů ho bez otázek vrátíš zdarma. *(Desire)*
+>
+> **Podívej se na detaily a vyzkoušej ho 30 dní doma bez rizika.** *(Action)*
+
+**Jednotná vizuální identita všech 3 kreativ (4:5 pro Meta Feed):**
+Aby fotky nepůsobily jako náhodní plyšáci ze stocku, spojuje celou sadu **tmavě modrá rypsová mašle (`#1D3557`)** přímo na produktu (u Vánoc propsaná i na dárkové krabice), stejná spodní brandová lišta se zlatavou linkou (`#C69C6D`), wordmarky **MR. FUZZY / FUZZY FACTORY** a čistý patkový titulek bez zbytečných štítků navíc.
+
+<!-- Přetáhni sem 3 finální obrázky vygenerované pro Meta Ads (formát 4:5) -->
+| 1. Obecná varianta | 2. Vánoční varianta | 3. Valentýnská varianta |
+| :---: | :---: | :---: |
+| ![Obecná Meta Ads – Žádné zklamání po rozbalení](SEM_VLOŽ_OBRÁZEK_OBECNA) | ![Vánoční Meta Ads – Chybí dárek pod stromeček?](SEM_VLOŽ_OBRÁZEK_VANOCNI) | ![Valentýnská Meta Ads – Lepší než vadnoucí růže](SEM_VLOŽ_OBRÁZEK_VALENTYNSKA) |
+| *„Žádné zklamání po rozbalení“* – plyšák v rukou ukazuje skutečnou velikost a hustotu materiálu. | *„Chybí dárek pod stromeček?“* – modrá mašle sjednocuje produkt i zabalené dárky. | *„Lepší než vadnoucí růže“* – ostrý Mr. Fuzzy v popředí vs. rozostřená kytice vadnoucích růží v pozadí. |
+
+**Rozlišení produkce (AI prototyp vs. zadání pro grafika):**
+- **Rychlá varianta (AI / šablona – viz ukázky výše):** Umožňuje levně otestovat tři různé nákupní úhly a kompozice (důkaz kvality v ruce, dárkové balení, kontrast proti růžím) ještě před nákladným focením.
+- **Brief pro grafika / focení (při škálování vítězného konceptu):**
+  - *Formát:* **4:5** (Feed) + **9:16** (Stories/Reels bezpečné zóny).
+  - *Co musí být jasné do 2 sekund:* **„Skutečná velikost, kvalita a rozpoznatelná značka.“**
+  - *Vizuální hierarchie:* 1. Reálná fotka produktu v ruce / prostředí (cca 70 % plochy), 2. krátký titulek v čisté horní zóně (na vánoční fotce hladce zapracovaný do pozadí bez ztmaveného oválu), 3. pevná spodní lišta `MR. FUZZY | FUZZY FACTORY`.
+  - *Ověření reality produktu:* Pokud by skutečně doručovaný Mr. Fuzzy neměl modrou mašli v ceně, musí se mašle buď přidat fyzicky do balení, nebo z finálních fotek vynechat – jinak riskujeme zklamání po rozbalení a vyšší vratky.
+
+- **Hypotéza testu & atribuční pozor:** Brandově sjednocené lifestyle kreativy (zvlášť detail v ruce a kontrast proti vadnoucím růžím) porazí běžný katalogový obrázek na bílém pozadí v **konverzním poměru z remarketingu a přírůstkové marži**. Při vyhodnocení hlídat frekvenci a nepřipisovat Metě nákupy, které by stejně přinesl brandový search nebo e-mailing (sledovat celkový vývoj tržeb / holdout test).
+
+---
+
+## Jak vyhodnocovat a kdy změnit směr
+
+- **Roste CTR, ale `detail_to_cart_pct` stojí na místě:** problém většinou není v reklamě – prověřujeme cenu, dopravu, důvěryhodnost detailu produktu nebo chybu na mobilu.
+- **Roste počet objednávek, ale klesá hrubý zisk po vratkách:** okamžitě kontrolujeme marži produktů, dopad slev z exit-intentu a podíl vratek u sezónních kampaní.
+- **Vyhraje varianta s nižším CTR, ale vyšším POAS / marží na klik:** necháváme ji – levný klik bez reálného nákupního záměru nechceme.
+- **Další analytický krok:** doplnit SQL pohled `vw_funnel_by_device` (celý trychtýř zvlášť pro PC a mobil) a sledovat výsledky průběžně podle `utm_campaign` a `utm_content`.
+
+---
+
+## Technické a datové zázemí (SQL & Power BI)
+
+Analytická vrstva je postavená v **MySQL** (CTEs, okenní funkce `ROW_NUMBER()`, podmíněná agregace `MAX(CASE WHEN...)`, DDL/DML operace, explicitní `FOREIGN KEY`, analytická Views) nad veřejným datasetem [Maven Analytics – Toy Store E-Commerce Database](https://mavenanalytics.io/data-playground/toy-store-e-commerce-database) a napojená do **Power BI**.
+
+**Struktura repozitáře:**
+- `01_data_cleaning.sql` – profilování dat, ošetření `NULL` a prázdných řetězců, validace finančních rozsahů (`MIN`/`MAX`, detekce neplatných nekladných hodnot `refund_amount_usd <= 0`), deduplikace přes `ROW_NUMBER()` a nastavení `FOREIGN KEY`.
+- `02_analytical_views.sql` – produkční pohledy:
+  - `vw_channel_performance` (návštěvnost, konverze, tržby a zisk podle zdroje, kampaně a zařízení),
+  - `vw_landing_page_bounce_rates` (Bounce Rate vstupních stránek),
+  - `vw_conversion_funnel` (průchodnost a drop-off napříč webem),
+  - `vw_product_yearly_performance` (tržby, COGS, hrubá marže a meziroční žebříček ziskovosti),
+  - `vw_cross_sell_performance` (úspěšnost doplňkového zboží v košíku).
+- `README.md` – tato případová studie a dokumentace.
+
+**Práce s `NULL` v UTM parametrech:**
+V čisté zdrojové tabulce zůstává původní `NULL` beze změny. Až v analytických pohledech pro Power BI se nahrazuje pomocí `CASE` / `COALESCE` tak, aby se nesměšoval organic s chybou měření:
+- chybějící `utm_source` → `'direct'` (když je prázdný i `http_referer`) nebo `'organic_or_referral'`,
+- chybějící `utm_campaign` / `utm_content` → `'none'` u neplacené návštěvnosti, `'not_set'` u placeného zdroje.
+
+<details>
+<summary><strong>Zobrazit SQL dotaz pro výpočet konverzního trychtýře</strong></summary>
+
 ```sql
 WITH page_visits_flags AS (
     SELECT 
@@ -106,46 +248,49 @@ SELECT
 FROM funnel_aggregates;
 ```
 
-## Akční doporučení pro marketing & UX
-Protože z dostupných dat nevidím reálnou vizuální podobu stránek (pouze chování uživatelů a průchodnost), beru následující body jako **datově podložené hypotézy**, které bych před navyšováním rozpočtu ověřil:
+</details>
 
-1. **Oprava konverze Detail produktu ➔ Košík (-54,83 %):**
-   - Otestovat výraznější CTA tlačítko, jasnou komunikaci dopravy/vrácení zboží a sociální důkazy (recenze zákazníků) přímo nad ohybem stránky.
-2. **Snížení drop-offu v pokladně / Platební bráně (-37,93 %):**
-   - Spustit A/B test zjednodušené pokladny (`/billing-2`) s důrazem na rychlé platby (Apple Pay / Google Pay) a odstranění zbytečných polí.
-   - Využít data z košíku pro nastavení automatizovaného opuštěného košíku v e-mailingu a remarketingu.
-3. **Vytěžení odcházejícího návštěvníka (Lead Capture / Exit-Intent):**
-   - Při tak vysokých propadech (více než 93 % návštěv skončí bez nákupu) je cílem získat z odcházející návštěvnosti alespoň **e-mailovou adresu**. Nasadil bych jednoduchý *exit-intent* pop-up (např. *„10 % sleva na první objednávku“* nebo *„Pošleme vám připomínku na vybraného plyšáka“*), čímž se z jednorázově zaplaceného prokliku stane kontakt pro levný e-mailingový remarketing.
-4. **Alokace rozpočtu podle ziskovosti (`vw_channel_performance` & `vw_product_yearly_performance`):**
-   - Neřídit kampaně jen podle kliků nebo tržeb, ale prioritně tlačit kombinaci kanál / zařízení / produkt s nejvyšší hrubou marží.
-5. **Další krok – rozpad funnelu na Desktop vs. Mobile:**
-   - Z `vw_channel_performance` je vidět výrazný propad konverzí na mobilních zařízeních (`gsearch`: 8,43 % desktop vs. 3,17 % mobil; `socialbook`: 4,99 % vs. 0,83 %). Jako logický navazující krok bych rozdělil celý konverzní trychtýř podle `device_type`, aby bylo přesně vidět, ve kterém kroku mobilní uživatelé odpadávají.
+<details>
+<summary><strong>Zobrazit SQL dotaz pro rozpad podle zdroje, kampaně a zařízení</strong></summary>
+
+```sql
+WITH labeled_sessions AS (
+    SELECT
+        ws.website_session_id,
+        ws.device_type,
+        CASE
+            WHEN ws.utm_source IS NOT NULL THEN ws.utm_source
+            WHEN ws.http_referer IS NULL THEN 'direct'
+            ELSE 'organic_or_referral'
+        END AS source_clean,
+        CASE
+            WHEN ws.utm_source IS NULL THEN 'none'
+            ELSE COALESCE(ws.utm_campaign, 'not_set')
+        END AS campaign_clean
+    FROM website_sessions ws
+)
+SELECT
+    ls.source_clean,
+    ls.campaign_clean,
+    ls.device_type,
+    COUNT(DISTINCT ls.website_session_id) AS sessions,
+    COUNT(DISTINCT o.order_id)            AS orders,
+    ROUND(100.0 * COUNT(DISTINCT o.order_id) / COUNT(DISTINCT ls.website_session_id), 2) AS conv_rate_pct
+FROM labeled_sessions ls
+LEFT JOIN orders o
+    ON ls.website_session_id = o.website_session_id
+GROUP BY
+    ls.source_clean,
+    ls.campaign_clean,
+    ls.device_type
+ORDER BY sessions DESC;
+```
+
+</details>
 
 ---
 
-## Návrh pilotní kampaně na základě dat (Koncept)
+## Jak v projektu pracuji s AI (zadání kontextu a kontrola výstupů)
 
-Místo plošného navyšování rozpočtu bych spustil úzce zaměřenou, maržově řízenou kampaň:
-
-- **Cíl:** Maximalizovat hrubý zisk při zachování efektivní ceny za konverzi (CPA) a zároveň sbírat e-maily od nenakupujících návštěvníků.
-- **Kanál & Zařízení:** **Google Ads (Search)** s prioritním zacílením na **Desktop** (úprava nabídek *Device bid adjustment*: Desktop `+20 %`, Mobil `-50 %` do doby, než se opraví mobilní konverzní trychtýř).
-- **Produkt:** Hlavní bestseller s nejvyšší hrubou marží z `vw_product_yearly_performance` (*např. The Original Mr. Fuzzy*).
-- **Kreativa / Textace reklamy (řeší identifikovaný propad před košíkem):**
-  -### Ukázka textových reklam (Google Ads)
-
-**1. Obecná varianta (celoroční – jistota a kvalita):**
-> **Originální plyšák Mr. Fuzzy | Skladem - Doručení do 2 dnů & vrácení zdarma**  
-> `www.fuzzyfactory.cz/the-original-mr-fuzzy`  
-> Měkký dárek, který vydrží roky a nezačne po týdnu pouštět chlupy. Objednejte dnes, zítra odesíláme – nesedí? Do 30 dnů vrátíte bez otázek.
-
-**2. Vánoční varianta (řeší stres z dárků a termín doručení):**
-> **Vánoční dárek, který neskončí ve skříni - Mr. Fuzzy skladem | Doručíme pod stromeček**  
-> `www.fuzzyfactory.cz/the-original-mr-fuzzy`  
-> Už žádné shánění dárků na poslední chvíli. Pošleme ho připravený rovnou k zabalení a do 2 dnů ho máte doma. Výměna po Vánocích zdarma až do konce ledna.
-
-**3. Valentýnská varianta (emoce a jednoduché řešení):**
-> **Dárek k Valentýnu, který řekne vše za vás - Plyšák Mr. Fuzzy | Přijde do Valentýna**  
-> `www.fuzzyfactory.cz/the-original-mr-fuzzy`  
-> Chcete potěšit bez klišé a zbytečného obíhání obchodů? Mr. Fuzzy udělá radost hned po rozbalení. Objednejte online za 2 minuty a máte o dárek postaráno.
-
-- **Návaznost po prokliku:** Přistání přímo na detailu produktu (ne na homepage). Při pokusu o odchod bez vložení do košíku se zobrazí *exit-intent* formulář pro sběr e-mailu.
+- **Kde AI zrychlila práci:** návrhy reklamních textů podle AIDA, iterace vizuálních konceptů pro Meta Ads (kompozice s rozostřenými růžemi, sjednocení vizuální identity všech 3 variant přes mašli a brandovou lištu, odstranění zbytečného štítku) a strukturování dokumentace.
+- **Co procházelo lidskou kontrolou:** dodržení reálných limitů Google Ads (nadpisy ≤ 30, popisy ≤ 90, cesty ≤ 15 znaků), odlišení brand vs. nebrand a pilotní kampaně od optimalizované, oprava chyby sčítání procent v Power BI i měny (`$` místo `€`), vizuální konzistence produktu a ověření, aby obrázek nesliboval něco, co reálné balení neobsahuje.
