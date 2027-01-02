@@ -2,6 +2,11 @@
 
 > **O projektu:** Případová studie na veřejném datasetu e-commerce obchodu *Fuzzy Factory*. Ukazuje, jak propojuji **data v SQL, Power BI, UX webu, Google Ads, Meta Ads, kreativní koncepty (AI vs. grafik) a obchodní uvažování** – místo izolované správy kliků v jedné platformě.
 
+> **Limity dat, se kterými je potřeba počítat hned na úvod:**
+> - **Chybí náklady na reklamu (ad spend):** Z datasetu nevím útratu za jednotlivé kampaně, takže nedokážu spočítat ziskovostní metriky jako **PNO** ani **POAS**. Pracuji proto s konverzním poměrem, tržbou a hrubým ziskem na návštěvu.
+> - **Historicky vysoká konverze (6,83 %):** Jde o starší, výukový dataset. Cílem tedy není uměle hnát celkové `%` nahoru, ale opravovat největší úniky v trychtýři a zvedat zisk na návštěvu.
+> - **Průměr za celý e-shop vs. konkrétní produkt:** Hodnota `45,17 %` u kroku *Detail produktu ➔ Košík* je průměr za všechny 4 produkty dohromady, ne izolovaně za *Mr. Fuzzy*. Před ostrým testem je nutné vytáhnout výchozí číslo pro konkrétní SKU z `vw_product_yearly_performance`.
+> - **Jak je spočítaný trychtýř:** Podmínka `MAX(CASE WHEN ...)` v SQL měří výskyt stránky během návštěvy, nikoli přísné pořadí kroků ani přímé přistání z reklamy mimo `/products`. Krok `/cart` značí zobrazení košíku, ne samostatnou událost vložení položky.
 ---
 
 ## Shrnutí pro klienta (co se děje a co dělat první)
@@ -21,16 +26,19 @@ Druhé zásadní zjištění přinesl rozpad podle kampaní a zařízení: **PC 
 
 ## Přehled výkonu a nová zjištění (Power BI & SQL)
 
-<!-- Přetáhni sem nový screenshot finálního Power BI dashboardu -->
 <img width="1315" height="727" alt="image" src="https://github.com/user-attachments/assets/52a461af-6d5e-447e-9f0a-74347d24bb5b" />
 
 
-**Základní obchodní čísla z reportu:**
+**Základní obchodní čísla a ekonomika jedné návštěvy:**
 - **Návštěvy:** 472 871 *(473K)*
 - **Objednávky:** 32 313 *(32K)*
-- **Tržby:** $1,94M
-- **Hrubý zisk:** $1,22M
+- **Tržby:** cca $1,94M *(průměrná objednávka AOV cca $60)*
+- **Hrubý zisk:** cca $1,22M *(hrubá marže cca 63 %, průměrný hrubý zisk na objednávku cca $38)*
 - **Celková konverze webu:** 6,83 %
+- **Tržba na návštěvu:** cca $4,10
+- **Hrubý zisk na návštěvu:** cca $2,58 *(teoretický bod zvratu odpovídá PNO cca 63 %, resp. ROAS cca 1,6 – před započtením dalších provozních nákladů)*
+
+
 
 ### 1. Kde odpadávají návštěvníci (Konverzní trychtýř)
 
@@ -48,30 +56,27 @@ Druhé zásadní zjištění přinesl rozpad podle kampaní a zařízení: **PC 
 | **7. Dokončený nákup** (`/thank-you-for-your-order`) | 32 313 | **62,07 %** *(Kritický bod 2)* | **-37,93 %** |
 | **Celková konverze webu (End-to-End)** | **32 313** | **6,83 %** | — |
 
-### 2. Rozpad výkonu podle zdroje, kampaně a zařízení
+### 2. Výkon podle zdroje, kampaně a zařízení (konverze + hodnota návštěvy)
 
-Rozdělení surových kanálů podle `utm_campaign` (`brand` vs. `nonbrand`, `pilot` vs. `desktop_targeted`) a `device_type` odhalilo, co se v celkových průměrech skrývá:
+<img width="1313" height="745" alt="image" src="https://github.com/user-attachments/assets/cf83d3e6-a10a-4007-ad91-5eecdc77105f" />
 
-| Zdroj (`utm_source`) | Kampaň (`utm_campaign`) | Konverze PC | Konverze Mobil | Hlavní poznatek z objemu a výkonu |
-| :--- | :--- | :--- | :--- | :--- |
-| **Google Ads** (`gsearch`) | `brand` (Brandová) | **10,5 %** | **3,1 %** | Nejvyšší konverze na PC, ale menší objem návštěv než nebrand. |
-| **Google Ads** (`gsearch`) | `nonbrand` (Nebrandová) | **8,2 %** | **3,2 %** | Největší tahoun návštěvnosti (cca 195 tis. PC, cca 85–90 tis. mobil) – klíčový prostor pro zlepšení mobilu i detailu produktu. |
-| **Bing Ads** (`bsearch`) | `brand` (Brandová) | **9,9 %** | **2,3 %** | Vysoká konverze na PC, ale malý celkový objem. |
-| **Bing Ads** (`bsearch`) | `nonbrand` (Nebrandová) | **7,6 %** | **3,1 %** | Stabilní sekundární akviziční kanál na PC. |
-| **Organic / Direct** | `none` (Bez kampaně) | **9,9 %** | **3,2 %** | Silná neplacená poptávka na PC; na mobilu padá na úroveň placeného vyhledávání. |
-| **Social** (`socialbook`) | `desktop_targeted` | **5,2 %** | — | Cíleno výhradně na PC – výrazně lepší výkon než úvodní pilot. |
-| **Social** (`socialbook`) | `pilot` (Pilotní) | **3,3 %** | **0,8 %** | Úvodní test kanálu s nízkým objemem; nelze jej průměrovat s optimalizovanou kampaní. |
+Rozpad podle `utm_campaign` (`brand` vs. `nonbrand`, `pilot` vs. `desktop_targeted`) a `device_type` ukazuje rozdíly v konverzi i přesnou tržbu a hrubý zisk na jednu návštěvu:
+
+| Zdroj (`utm_source`) | Kampaň (`utm_campaign`) | Návštěvy (PC / Mobil) | CVR PC | CVR Mobil | Tržba za návštěvu (PC / Mobil) | Hrubý zisk za návštěvu (PC / Mobil) | Hlavní poznatek |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Google Ads** (`gsearch`) | `brand` (Brandová) | 19 922 / 13 407 | **10,5 %** | **3,1 %** | $6,36 / $1,86 | **$4,01 / $1,17** | Nejvyšší výkon na PC, ale řádově menší objem než nebrand. |
+| **Google Ads** (`gsearch`) | `nonbrand` (Nebrandová) | 195 155 / 87 551 | **8,2 %** | **3,2 %** | $4,90 / $1,92 | **$3,07 / $1,21** | Hlavní tahoun návštěvnosti – klíčový prostor pro zlepšení mobilu. |
+| **Bing Ads** (`bsearch`) | `brand` (Brandová) | 6 867 / 1 047 | **9,9 %** | **2,3 %** | $6,06 / $1,40 | **$3,81 / $0,87** | Silná efektivita na PC, ale malý celkový objem. |
+| **Bing Ads** (`bsearch`) | `nonbrand` (Nebrandová) | 47 395 / 7 514 | **7,6 %** | **3,1 %** | $4,46 / $1,88 | **$2,80 / $1,18** | Stabilní sekundární akviziční kanál na PC. |
+| **Organic / Direct** | `none` (Bez kampaně) | 51 576 / 31 752 | **9,9 %** | **3,2 %** | $6,01 / $1,93 | **$3,78 / $1,21** | Silná neplacená poptávka na PC; na mobilu klesá na úroveň placeného vyhledávání. |
+| **Social** (`socialbook`) | `desktop_targeted` | 5 590 / — | **5,2 %** | — | $3,31 / — | **$2,10 / —** | Cíleno jen na PC – výrazně lepší než raný pilot. |
+| **Social** (`socialbook`) | `pilot` (Pilotní) | 522 / 4 573 | **3,3 %** | **0,8 %** | $2,22 / $0,57 | **$1,42 / $0,36** | Úvodní test kanálu; nelze jej průměrovat s optimalizovanou kampaní. |
 
 > **Co z toho plyne pro praxi:**
-> - **Brand vs. nebrand nelze míchat:** Brandová kampaň sklízí lidi, kteří už obchod znají (PC `10,5 %` vs. nebrand `8,2 %`). Bez oddělení nelze vyhodnotit, jestli reklama přivádí nové zákazníky, nebo draze zachytává stávající poptávku.
-> - **Objem rozhoduje víc než samotná procenta:** `Bing Brandová` (PC `9,9 %`) vypadá v procentech lépe než `Google Nebrandová` (PC `8,2 %`), přesto hlavní část tržeb táhne `Google Nebrandová` díky řádově větší návštěvnosti.
-> - **Pilotní kampaň hodnotit zvlášť:** Nízká čísla `socialbook / pilot` (`0,8 %` na mobilu) odráží ranou testovací fázi, ne nutně konečný potenciál kanálu.
-
-> **Metodické limity dat:**
-> - Hodnota `45,17 %` u kroku *Detail produktu ➔ Košík* je **průměr za všechny 4 produkty dohromady**, ne izolovaně za *Mr. Fuzzy*. Před ostrým testem je nutné vytáhnout baseline pro konkrétní SKU z `vw_product_yearly_performance`.
-> - Podmínka `MAX(CASE WHEN ...)` v SQL měří výskyt stránky během návštěvy, nikoli přísné pořadí kroků ani přímé přistání na detail produktu mimo `/products`. Krok `/cart` značí zobrazení košíku, ne čistý event přidání položky.
-> - Sloupec `utm_content` v datasetu rozlišuje konkrétní variantu reklamy (např. `g_ad_1`). V ostrých účtech se vyplatí používat popisné názvy podle úhlu sdělení (např. `kvalita_30dni`), aby šlo kreativy snadno vyhodnocovat i po měsících.
-
+> - **Brand vs. nebrand nelze míchat:** Brandová kampaň sklízí lidi, kteří už obchod znají a hledají název značky (`10,5 %` PC vs. nebrand `8,2 %`). Nebrand cílí na obecné dotazy typu *„plyšový medvěd“* nebo *„valentýnský dárek“* (v ostrém účtu je nutné vlastní brand vyloučit přes *negative keywords*, aby se kampaně nemíchaly).
+> - **Objem rozhoduje víc než samotná procenta:** `Bing Brandová` (`$3,81` zisku na návštěvu na PC) vypadá líp než `Google Nebrandová` (`$3,07`), přesto hlavní část tržeb táhne Google Nebrandová díky nesrovnatelně větší návštěvnosti.
+> - **Meta Ads (`socialbook`) zatím nejde ani odepsat, ani chválit:** Oddělením `pilot` od `desktop_targeted` jsme se vyhnuli nespravedlivému průměru. Bez ceny za proklik / zobrazení (CPC, CPM) pořád nevíme, jestli reklama vydělává – i levný mobilní klik při `$0,36` zisku na návštěvu může teoreticky fungovat, zatímco drahý prodělává.
+> - **Propad mobilu je varovný signál:** U běžných současných e-shopů mívá mobil často srovnatelnou konverzi s PC. Takhle velký rozdíl (`$2,80–$4,01` PC vs. `$0,87–$1,21` mobil u search/organic) proto spíš ukazuje na tření v mobilním zážitku než na to, že by „lidé na telefonu nekupovali“.
 ---
 
 ## Prioritní doporučení (web, e-mailing a analytika)
@@ -84,11 +89,14 @@ Protože z dat nevidím reálnou vizuální podobu webu ani výši dopravy a cen
    - A/B test zjednodušené pokladny bez zbytečných polí s rychlými platbami (Apple Pay / Google Pay).
    - Navázat automatizovaný e-mail a remarketing pro uživatele, kteří nechali zboží v košíku.
 3. **Záchrana odcházejících návštěvníků (Exit-Intent & e-mailing)**
-   - Protože přes 93 % návštěv skončí bez nákupu, nasadil bych při odchodu z webu jednoduchý *exit-intent* pop-up se snahou získat alespoň **e-mailovou adresu** a otestoval bych dvě varianty (A/B test: *připomínka vybraného plyšáka na e-mail* vs. *sleva 10 % na první objednávku*). Cílem je proměnit jednorázový proklik v kontakt pro levný e-mailingový remarketing a vyhodnotit nejen míru přihlášení, ale i navazující objednávky a marži.
+   - Protože přes 93 % návštěv skončí bez nákupu, nasadil bych při odchodu z webu jednoduchý *exit-intent* pop-up se snahou získat alespoň **e-mailovou adresu** a otestoval bych dvě varianty (A/B test: *připomínka vybraného plyšáka na e-mail* vs. *sleva 10 % na první objednávku*). Cílem je proměnit jednorázový proklik v kontakt pro e-mailingový remarketing a vyhodnotit nejen míru přihlášení, ale i navazující objednávky a marži.
 4. **Rozpad trychtýře na PC vs. mobil před zásahem do rozpočtů**
    - Nejdřív zjistit, *ve kterém konkrétním kroku* mobilní návštěvníci odpadávají (pomalé načítání detailu produktu, nepřehledný formulář, platba) a kolik nákupů mobil pomáhá nastartovat – až pak sahat na rozpočty.
 5. **Řízení rozpočtu podle zisku, ne podle objemu kliků**
    - Alokovat rozpočet podle kombinace kanál × kampaň × zařízení × produkt s nejvyšší hrubou marží po odečtení vratek (`vw_channel_performance`, `vw_product_yearly_performance`), nikoli podle ceny za proklik nebo surových tržeb.
+6. **Oprava mobilního webu a UX (zlepšení průchodnosti na telefonu)**
+   - Protože mobil má zhruba 2,5× až 4× nižší konverzi než PC (a jen na `Google Nebrandová` přivede 87 551 návštěv), po odhalení přesného místa propadu zjednodušit mobilní zážitek: zrychlit načítání stránek, udržet tlačítko *Přidat do košíku*, cenu i dopravu pohodlně dosažitelné palcem hned po otevření, omezit zbytečná pole ve formulářích a nasadit rychlé platby (Apple Pay / Google Pay).
+
 
 ---
 
@@ -99,9 +107,9 @@ Namísto plošného navýšení rozpočtu bych spustil propojený **30denní pil
 - **Role kanálů:**
   - **Google Ads (Search):** zachytí aktivní poptávku, nastaví přesné očekávání už před proklikem a přivede návštěvníka přímo na detail produktu (ne na homepage).
   - **Meta Ads (Remarketing):** zachytí část z těch 54,83 % uživatelů, kteří si detail produktu prohlédli, ale nevložili do košíku – vizuálně rozbije hlavní nákupní námitku (kvalita vs. cena, termín doručení) a sjednotí vnímání značky.
-- **Hlavní metriky úspěchu (kvalita před kvantitou):**
-  - *Primární KPI:* produktově izolované `detail_to_cart_pct` (cíl +4–5 p. b. oproti vlastní baseline daného SKU), **hrubá marže na klik / POAS**, cena za objednávku po odečtení vratek.
-  - *Sekundární KPI:* získané e-maily z exit-intentu (cíl např. 3–5 % odcházejících návštěvníků), CTR a asistované konverze mezi zařízeními.
+- **Hlavní metriky úspěchu:**
+  - *Primární KPI:* produktově izolované `detail_to_cart_pct` (cíl +4–5 p. b. oproti vlastní baseline daného SKU), počet objednávek a celkový hrubý zisk po vratkách *(kdybychom v ostrém účtu znali i útratu za reklamu, dopočítali bychom rovnou **POAS** a hrubou marži na klik)*.
+  - *Kvalita a diagnostika reklamy:* **CTR** (ukazuje, jestli reklama a kreativa sedí dotazu a publiku), získané e-maily z exit-intentu (cíl např. 3–5 % odcházejících návštěv) a asistované konverze mezi zařízeními.
 
 > **Poznámka k modelovým tvrzením v textech:** Ve veřejném datasetu *Fuzzy Factory* nejsou uvedeny reálné podmínky dopravy ani lhůty vrácení. V ukázkách pracuji s modelovou nabídkou (*doručení do 2 dnů, vrácení zdarma do 30 dnů, vánoční výměna do 31. 1.*). U reálného klienta by všechny sliby musely být před spuštěním ověřené přímo na detailu produktu.
 
@@ -120,14 +128,14 @@ Do samotné reklamy v Google Ads patří pouze zobrazovaná cesta (max. 15 znak�
 
 **2. Vánoční varianta (stres z dárků a termín doručení):**
 > `Sponzorováno · www.fuzzyfactory.cz/vanocni-darek/mr-fuzzy`  
-> **Chybí vám dárek pod stromeček? | Mr. Fuzzy skladem – do 2 dnů | Vyřešte dárek ještě dnes**  
+> **Chybí vám dárek pod stromeček? | Mr. Fuzzy do 2 dnů u vás | Vyřešte dárek ještě dnes**  
 > Davy v obchodě nechte ostatním. Hebký Mr. Fuzzy drží tvar roky a přijde vám už do 2 dnů. Netrefíte se? Výměna zdarma až do 31. 1. Skladem: odškrtněte si dárek během chvilky.
 
 *Insight & test: Konkrétní datum výměny (31. 1.) a scénář bez davů řeší vánoční stres i obavu z nevhodného dárku. Držet jen do reálné uzávěrky dopravce a souběžně hlídat lednovou vratkovost.*
 
 **3. Valentýnská varianta (kontrast proti klišé):**
 > `Sponzorováno · www.fuzzyfactory.cz/valentyn/mr-fuzzy`  
-> **Lepší než růže, co zvadne | Valentýnský Mr. Fuzzy skladem | Doma do Valentýna bez stresu**  
+> **Lepší než vadnoucí růže | Valentýnský Mr. Fuzzy skladem | Doma do Valentýna bez stresu**  
 > Kytka za tři dny zvadne a čokoláda zmizí. Mr. Fuzzy zůstane na polštáři i příští rok. Zítra odesíláme, do 14. 2. je doma. Vrácení zdarma 30 dnů – vyřešte Valentýn dnes.
 
 *Insight & test: Kontrast oproti krátkodobým dárkům (kytka, čokoláda) dělá z plyšáka obhajitelný dárek i pro dospělý pár. Slib „do 14. 2.“ vypnout po uzávěrce přepravce.*
@@ -150,24 +158,10 @@ Do samotné reklamy v Google Ads patří pouze zobrazovaná cesta (max. 15 znak�
 >
 > **Podívej se na detaily a vyzkoušej ho 30 dní doma bez rizika.** *(Action)*
 
-**Jednotná vizuální identita všech 3 kreativ (4:5 pro Meta Feed):**
-Aby fotky nepůsobily jako náhodní plyšáci ze stocku, spojuje celou sadu **tmavě modrá rypsová mašle (`#1D3557`)** přímo na produktu (u Vánoc propsaná i na dárkové krabice), stejná spodní brandová lišta se zlatavou linkou (`#C69C6D`), wordmarky **MR. FUZZY / FUZZY FACTORY** a čistý patkový titulek bez zbytečných štítků navíc.
-
-<!-- Přetáhni sem 3 finální obrázky vygenerované pro Meta Ads (formát 4:5) -->
 | 1. Obecná varianta | 2. Vánoční varianta | 3. Valentýnská varianta |
 | :---: | :---: | :---: |
 | ![Obecná Meta Ads – Žádné zklamání po rozbalení](https://github.com/user-attachments/assets/cd9c4498-4541-4f77-b1e1-b58f71a47237) | ![Vánoční Meta Ads – Chybí dárek pod stromeček?](https://github.com/user-attachments/assets/78f0942c-e088-4a09-98d9-0b761ee8fd44) | ![Valentýnská Meta Ads – Lepší než vadnoucí růže](https://github.com/user-attachments/assets/6cdde966-2df4-47d1-84c3-ce9b1c924878) |
 | *„Žádné zklamání po rozbalení“* – plyšák v rukou ukazuje skutečnou velikost a hustotu materiálu. | *„Chybí dárek pod stromeček?“* – modrá mašle sjednocuje produkt i zabalené dárky. | *„Lepší než vadnoucí růže“* – ostrý Mr. Fuzzy v popředí vs. rozostřená kytice vadnoucích růží v pozadí. |
-
-**Rozlišení produkce (AI prototyp vs. zadání pro grafika):**
-- **Rychlá varianta (AI / šablona – viz ukázky výše):** Umožňuje levně otestovat tři různé nákupní úhly a kompozice (důkaz kvality v ruce, dárkové balení, kontrast proti růžím) ještě před nákladným focením.
-- **Brief pro grafika / focení (při škálování vítězného konceptu):**
-  - *Formát:* **4:5** (Feed) + **9:16** (Stories/Reels bezpečné zóny).
-  - *Co musí být jasné do 2 sekund:* **„Skutečná velikost, kvalita a rozpoznatelná značka.“**
-  - *Vizuální hierarchie:* 1. Reálná fotka produktu v ruce / prostředí (cca 70 % plochy), 2. krátký titulek v čisté horní zóně (na vánoční fotce hladce zapracovaný do pozadí bez ztmaveného oválu), 3. pevná spodní lišta `MR. FUZZY | FUZZY FACTORY`.
-  - *Ověření reality produktu:* Pokud by skutečně doručovaný Mr. Fuzzy neměl modrou mašli v ceně, musí se mašle buď přidat fyzicky do balení, nebo z finálních fotek vynechat – jinak riskujeme zklamání po rozbalení a vyšší vratky.
-
-- **Hypotéza testu & atribuční pozor:** Brandově sjednocené lifestyle kreativy (zvlášť detail v ruce a kontrast proti vadnoucím růžím) porazí běžný katalogový obrázek na bílém pozadí v **konverzním poměru z remarketingu a přírůstkové marži**. Při vyhodnocení hlídat frekvenci a nepřipisovat Metě nákupy, které by stejně přinesl brandový search nebo e-mailing (sledovat celkový vývoj tržeb / holdout test).
 
 ---
 
@@ -255,43 +249,27 @@ FROM funnel_aggregates;
 <summary><strong>Zobrazit SQL dotaz pro rozpad podle zdroje, kampaně a zařízení</strong></summary>
 
 ```sql
-WITH labeled_sessions AS (
-    SELECT
-        ws.website_session_id,
-        ws.device_type,
-        CASE
-            WHEN ws.utm_source IS NOT NULL THEN ws.utm_source
-            WHEN ws.http_referer IS NULL THEN 'direct'
-            ELSE 'organic_or_referral'
-        END AS source_clean,
-        CASE
-            WHEN ws.utm_source IS NULL THEN 'none'
-            ELSE COALESCE(ws.utm_campaign, 'not_set')
-        END AS campaign_clean
-    FROM website_sessions ws
-)
-SELECT
-    ls.source_clean,
-    ls.campaign_clean,
-    ls.device_type,
-    COUNT(DISTINCT ls.website_session_id) AS sessions,
-    COUNT(DISTINCT o.order_id)            AS orders,
-    ROUND(100.0 * COUNT(DISTINCT o.order_id) / COUNT(DISTINCT ls.website_session_id), 2) AS conv_rate_pct
-FROM labeled_sessions ls
-LEFT JOIN orders o
-    ON ls.website_session_id = o.website_session_id
-GROUP BY
-    ls.source_clean,
-    ls.campaign_clean,
-    ls.device_type
-ORDER BY sessions DESC;
+SELECT 
+    COALESCE(ws.utm_source, 'organic / direct')          AS traffic_source,
+    ws.device_type,
+    ws.utm_campaign,
+    COUNT(ws.website_session_id)                         AS total_sessions,
+    COUNT(o.order_id)                                    AS total_orders,
+    ROUND(100.0 * COUNT(o.order_id) / COUNT(ws.website_session_id), 2) AS conversion_rate_pct,
+    ROUND(SUM(o.price_usd), 2)                           AS total_revenue_usd,
+    ROUND(SUM(o.price_usd - o.cogs_usd), 2)              AS total_gross_profit_usd,
+    ROUND(AVG(o.price_usd), 2)                           AS avg_order_value_usd
+FROM website_sessions ws
+LEFT JOIN orders o 
+    ON ws.website_session_id = o.website_session_id
+GROUP BY 
+    COALESCE(ws.utm_source, 'organic / direct'),
+    ws.device_type,
+    ws.utm_campaign
+ORDER BY 
+    total_revenue_usd DESC
 ```
 
 </details>
 
----
 
-## Jak v projektu pracuji s AI (zadání kontextu a kontrola výstupů)
-
-- **Kde AI zrychlila práci:** návrhy reklamních textů podle AIDA, iterace vizuálních konceptů pro Meta Ads (kompozice s rozostřenými růžemi, sjednocení vizuální identity všech 3 variant přes mašli a brandovou lištu, odstranění zbytečného štítku) a strukturování dokumentace.
-- **Co procházelo lidskou kontrolou:** dodržení reálných limitů Google Ads (nadpisy ≤ 30, popisy ≤ 90, cesty ≤ 15 znaků), odlišení brand vs. nebrand a pilotní kampaně od optimalizované, oprava chyby sčítání procent v Power BI i měny (`$` místo `€`), vizuální konzistence produktu a ověření, aby obrázek nesliboval něco, co reálné balení neobsahuje.
