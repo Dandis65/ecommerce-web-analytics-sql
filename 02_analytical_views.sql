@@ -7,6 +7,7 @@ CREATE VIEW vw_channel_performance AS
 SELECT 
     COALESCE(ws.utm_source, 'organic / direct')          AS traffic_source,
     ws.device_type,
+    ws.utm_campaign,
     COUNT(ws.website_session_id)                         AS total_sessions,
     COUNT(o.order_id)                                    AS total_orders,
     ROUND(100.0 * COUNT(o.order_id) / COUNT(ws.website_session_id), 2) AS conversion_rate_pct,
@@ -18,7 +19,8 @@ LEFT JOIN orders o
     ON ws.website_session_id = o.website_session_id
 GROUP BY 
     COALESCE(ws.utm_source, 'organic / direct'),
-    ws.device_type
+    ws.device_type,
+    ws.utm_campaign
 ORDER BY 
     total_revenue_usd DESC
 
