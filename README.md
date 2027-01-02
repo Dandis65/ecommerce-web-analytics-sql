@@ -1,9 +1,9 @@
 # E-Commerce Performance Case Study: Kde unikají tržby a jak postavit kampaně (Fuzzy Factory)
 
-> **O projektu:** Případová studie na veřejném datasetu e-commerce obchodu *Fuzzy Factory*. Ukazuje, jak propojuji **data v SQL, Power BI, UX webu, Google Ads, Meta Ads, kreativní koncepty (AI vs. grafik) a obchodní uvažování** – místo izolované správy kliků v jedné platformě.
+> **O projektu:** Případová studie na veřejném datasetu e-commerce obchodu *Fuzzy Factory*. Ukazuje, jak na **výsledcích datové analýzy v SQL a Power BI** stavím **konkrétní marketingové návrhy a úpravy webu**.
 
 > **Limity dat, se kterými je potřeba počítat hned na úvod:**
-> - **Chybí náklady na reklamu (ad spend):** Z datasetu nevím útratu za jednotlivé kampaně, takže nedokážu spočítat ziskovostní metriky jako **PNO** ani **POAS**. Pracuji proto s konverzním poměrem, tržbou a hrubým ziskem na návštěvu.
+> - **Chybí náklady na reklamu (ad spend):** Z datasetu nevím útratu za jednotlivé kampaně, takže nedokážu spočítat ziskovostní metriky jako například **POAS**. Pracuji proto s konverzním poměrem, tržbou a hrubým ziskem na návštěvu.
 > - **Historicky vysoká konverze (6,83 %):** Jde o starší, výukový dataset. Cílem tedy není uměle hnát celkové `%` nahoru, ale opravovat největší úniky v trychtýři a zvedat zisk na návštěvu.
 > - **Průměr za celý e-shop vs. konkrétní produkt:** Hodnota `45,17 %` u kroku *Detail produktu ➔ Košík* je průměr za všechny 4 produkty dohromady, ne izolovaně za *Mr. Fuzzy*. Před ostrým testem je nutné vytáhnout výchozí číslo pro konkrétní SKU z `vw_product_yearly_performance`.
 > - **Jak je spočítaný trychtýř:** Podmínka `MAX(CASE WHEN ...)` v SQL měří výskyt stránky během návštěvy, nikoli přísné pořadí kroků ani přímé přistání z reklamy mimo `/products`. Krok `/cart` značí zobrazení košíku, ne samostatnou událost vložení položky.
